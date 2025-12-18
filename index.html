@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digilook - Digital Wardrobe</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            background-color: #F9F8F6;
+            color: #2C2C2C;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2C2C2C 0%, #4A4A4A 100%);
+            color: #F9F8F6;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .main-container {
+            padding: 2rem 0;
+        }
+
+        .canvas-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            min-height: 500px;
+        }
+
+        .canvas-area {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            border: 3px dashed #E0E0E0;
+            border-radius: 10px;
+            background: #FAFAFA;
+            overflow: hidden;
+        }
+
+        .canvas-item {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+
+        .canvas-item.selected {
+            outline: 3px solid #007bff;
+            outline-offset: 5px;
+        }
+
+        .canvas-item img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            width: 100%;
+            height: auto;
+        }
+
+        .canvas-item:hover {
+            transform: scale(1.05);
+            z-index: 999;
+        }
+
+        .canvas-item .remove-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .canvas-item .resize-btn {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .resize-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            min-width: 200px;
+        }
+
+        .resize-controls.show {
+            display: block;
+        }
+
+        .resize-controls input[type="range"] {
+            width: 100%;
+        }
+
+        .resize-controls .close-resize {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            background: #6C757D;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #5A6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-save {
+            background: #28A745;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .category-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #E0E0E0;
+        }
+
+        .category-header h5 {
+            font-weight: 600;
+            margin: 0;
+            color: #2C2C2C;
+        }
+
+        .upload-btn {
+            background: #2C2C2C;
+            color: #F9F8F6;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #4A4A4A;
+            transform: translateY(-2px);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            cursor: pointer;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            border-color: #2C2C2C;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-item .delete-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .gallery-item:hover .delete-badge {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .canvas-area {
+                height: 350px;
+            }
+
+            .canvas-item img {
+                max-width: 150px;
+                max-height: 150px;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn-custom {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1 class="text-center"><i class="fas fa-tshirt me-2"></i>Digilook</h1>
+            <p class="text-center">Platform Digital Wardrobe untuk Mahasiswa</p>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="container">
+            <!-- Canvas Area -->
+            <div class="canvas-section">
+                <h4 class="mb-3"><i class="fas fa-palette me-2"></i>Canvas Mix & Match</h4>
+                <div class="canvas-area" id="canvas">
+                    <div class="empty-state">
+                        <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+                        <p>Klik item dari galeri di bawah untuk mulai mix & match!</p>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn-custom btn-reset" onclick="resetCanvas()">
+                        <i class="fas fa-redo me-2"></i>Reset Canvas
+                    </button>
+                    <button class="btn-custom btn-save" onclick="saveOutfit()">
+                        <i class="fas fa-save me-2"></i>Simpan Kombinasi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="category-section">
+                        <div class="category-header">
+                            <h5><i class="fas fa-tshirt me-2"></i>Atasan</h5>
+                            <label class="upload-btn">
+                                <i class="fas fa-plus me-1"></i>Upload
+                                <input type="file" accept="image/*" onchange="uploadItem(this, 'atasan')" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="gallery" id="gallery-atasan"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="category-section">
+                        <div class="category-header">
+                            <h5><i class="fas fa-vest me-2"></i>Bawahan</h5>
+                            <label class="upload-btn">
+                                <i class="fas fa-plus me-1"></i>Upload
+                                <input type="file" accept="image/*" onchange="uploadItem(this, 'bawahan')" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="gallery" id="gallery-bawahan"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="category-section">
+                        <div class="category-header">
+                            <h5><i class="fas fa-shoe-prints me-2"></i>Sepatu</h5>
+                            <label class="upload-btn">
+                                <i class="fas fa-plus me-1"></i>Upload
+                                <input type="file" accept="image/*" onchange="uploadItem(this, 'sepatu')" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="gallery" id="gallery-sepatu"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="category-section">
+                        <div class="category-header">
+                            <h5><i class="fas fa-gem me-2"></i>Aksesoris</h5>
+                            <label class="upload-btn">
+                                <i class="fas fa-plus me-1"></i>Upload
+                                <input type="file" accept="image/*" onchange="uploadItem(this, 'aksesoris')" style="display: none;">
+                            </label>
+                        </div>
+                        <div class="gallery" id="gallery-aksesoris"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resize Controls Panel -->
+    <div class="resize-controls" id="resizeControls">
+        <button class="close-resize" onclick="closeResize()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h6 class="mb-3"><i class="fas fa-expand-arrows-alt me-2"></i>Ubah Ukuran</h6>
+        <label class="form-label">Lebar: <span id="widthValue">200</span>px</label>
+        <input type="range" class="form-range" id="widthSlider" min="50" max="400" value="200" oninput="resizeItem('width', this.value)">
+        <label class="form-label mt-2">Tinggi: <span id="heightValue">200</span>px</label>
+        <input type="range" class="form-range" id="heightSlider" min="50" max="400" value="200" oninput="resizeItem('height', this.value)">
+        <button class="btn btn-sm btn-secondary w-100 mt-3" onclick="resetSize()">
+            <i class="fas fa-undo me-1"></i>Reset Ukuran
+        </button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let wardrobeData = {
+            atasan: [],
+            bawahan: [],
+            sepatu: [],
+            aksesoris: []
+        };
+
+        let canvasItems = [];
+        let draggedItem = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        let selectedItem = null;
+        let itemSizes = {}; // Store sizes for each item
+
+        // Remove background function
+        function removeBackground(imageData) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    ctx.drawImage(img, 0, 0);
+                    const imageDataObj = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageDataObj.data;
+                    
+                    // Simple background removal - remove white/light backgrounds
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i];
+                        const g = data[i + 1];
+                        const b = data[i + 2];
+                        
+                        // If pixel is close to white or very light, make it transparent
+                        const brightness = (r + g + b) / 3;
+                        if (brightness > 240) {
+                            data[i + 3] = 0; // Set alpha to 0 (transparent)
+                        }
+                        // Edge detection for better results
+                        else if (brightness > 220 && (Math.abs(r - g) < 20 && Math.abs(g - b) < 20)) {
+                            data[i + 3] = Math.max(0, data[i + 3] - 150);
+                        }
+                    }
+                    
+                    ctx.putImageData(imageDataObj, 0, 0);
+                    resolve(canvas.toDataURL());
+                };
+                img.src = imageData;
+            });
+        }
+
+        // Upload item with background removal
+        async function uploadItem(input, category) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    // Show loading indicator
+                    const gallery = document.getElementById(`gallery-${category}`);
+                    const loadingDiv = document.createElement('div');
+                    loadingDiv.className = 'gallery-item';
+                    loadingDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>';
+                    gallery.appendChild(loadingDiv);
+                    
+                    // Remove background
+                    const processedImage = await removeBackground(e.target.result);
+                    
+                    const itemData = {
+                        id: Date.now() + Math.random(),
+                        src: processedImage,
+                        category: category
+                    };
+                    wardrobeData[category].push(itemData);
+                    
+                    // Remove loading indicator
+                    loadingDiv.remove();
+                    renderGallery(category);
+                };
+                reader.readAsDataURL(file);
+            }
+            input.value = '';
+        }
+
+        // Render gallery
+        function renderGallery(category) {
+            const gallery = document.getElementById(`gallery-${category}`);
+            gallery.innerHTML = '';
+            
+            wardrobeData[category].forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'gallery-item';
+                div.innerHTML = `
+                    <img src="${item.src}" alt="${category}">
+                    <button class="delete-badge" onclick="deleteFromGallery('${category}', ${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                div.onclick = function(e) {
+                    if (!e.target.classList.contains('delete-badge')) {
+                        addToCanvas(item);
+                    }
+                };
+                gallery.appendChild(div);
+            });
+        }
+
+        // Delete from gallery
+        function deleteFromGallery(category, index) {
+            wardrobeData[category].splice(index, 1);
+            renderGallery(category);
+        }
+
+        // Add to canvas
+        function addToCanvas(item) {
+            const canvas = document.getElementById('canvas');
+            const emptyState = canvas.querySelector('.empty-state');
+            if (emptyState) emptyState.remove();
+
+            const itemId = Date.now() + Math.random();
+            const canvasItem = {
+                id: itemId,
+                src: item.src,
+                x: Math.random() * (canvas.offsetWidth - 200),
+                y: Math.random() * (canvas.offsetHeight - 200)
+            };
+
+            // Initialize default size
+            itemSizes[itemId] = { width: 200, height: 200 };
+
+            const div = document.createElement('div');
+            div.className = 'canvas-item';
+            div.setAttribute('data-id', itemId);
+            div.style.left = canvasItem.x + 'px';
+            div.style.top = canvasItem.y + 'px';
+            div.innerHTML = `
+                <img src="${canvasItem.src}" alt="item" style="width: 200px; height: 200px;">
+                <button class="remove-btn" onclick="removeFromCanvas(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+                <button class="resize-btn" onclick="openResize(this)">
+                    <i class="fas fa-expand-arrows-alt"></i>
+                </button>
+            `;
+            
+            // Drag functionality
+            div.onmousedown = startDrag;
+            div.ontouchstart = startDrag;
+            
+            // Click to select
+            div.onclick = function(e) {
+                if (!e.target.classList.contains('remove-btn') && !e.target.classList.contains('resize-btn')) {
+                    selectItem(div);
+                }
+            };
+            
+            canvas.appendChild(div);
+            canvasItems.push(canvasItem);
+        }
+
+        // Select item
+        function selectItem(itemDiv) {
+            // Remove previous selection
+            document.querySelectorAll('.canvas-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Add selection to current item
+            itemDiv.classList.add('selected');
+            selectedItem = itemDiv;
+        }
+
+        // Open resize controls
+        function openResize(btn) {
+            const itemDiv = btn.parentElement;
+            selectItem(itemDiv);
+            
+            const itemId = itemDiv.getAttribute('data-id');
+            const currentSize = itemSizes[itemId];
+            
+            const resizeControls = document.getElementById('resizeControls');
+            const widthSlider = document.getElementById('widthSlider');
+            const heightSlider = document.getElementById('heightSlider');
+            const widthValue = document.getElementById('widthValue');
+            const heightValue = document.getElementById('heightValue');
+            
+            widthSlider.value = currentSize.width;
+            heightSlider.value = currentSize.height;
+            widthValue.textContent = currentSize.width;
+            heightValue.textContent = currentSize.height;
+            
+            resizeControls.classList.add('show');
+        }
+
+        // Close resize controls
+        function closeResize() {
+            const resizeControls = document.getElementById('resizeControls');
+            resizeControls.classList.remove('show');
+            
+            // Remove selection
+            if (selectedItem) {
+                selectedItem.classList.remove('selected');
+                selectedItem = null;
+            }
+        }
+
+        // Resize item
+        function resizeItem(dimension, value) {
+            if (!selectedItem) return;
+            
+            const itemId = selectedItem.getAttribute('data-id');
+            const img = selectedItem.querySelector('img');
+            
+            if (dimension === 'width') {
+                itemSizes[itemId].width = parseInt(value);
+                img.style.width = value + 'px';
+                document.getElementById('widthValue').textContent = value;
+            } else {
+                itemSizes[itemId].height = parseInt(value);
+                img.style.height = value + 'px';
+                document.getElementById('heightValue').textContent = value;
+            }
+        }
+
+        // Reset size
+        function resetSize() {
+            if (!selectedItem) return;
+            
+            const itemId = selectedItem.getAttribute('data-id');
+            const img = selectedItem.querySelector('img');
+            
+            itemSizes[itemId] = { width: 200, height: 200 };
+            img.style.width = '200px';
+            img.style.height = '200px';
+            
+            document.getElementById('widthSlider').value = 200;
+            document.getElementById('heightSlider').value = 200;
+            document.getElementById('widthValue').textContent = 200;
+            document.getElementById('heightValue').textContent = 200;
+        }
+
+        // Drag functions
+        function startDrag(e) {
+            e.preventDefault();
+            draggedItem = e.currentTarget;
+            const touch = e.touches ? e.touches[0] : e;
+            const rect = draggedItem.getBoundingClientRect();
+            offsetX = touch.clientX - rect.left;
+            offsetY = touch.clientY - rect.top;
+            
+            document.onmousemove = doDrag;
+            document.onmouseup = stopDrag;
+            document.ontouchmove = doDrag;
+            document.ontouchend = stopDrag;
+        }
+
+        function doDrag(e) {
+            if (!draggedItem) return;
+            e.preventDefault();
+            const touch = e.touches ? e.touches[0] : e;
+            const canvas = document.getElementById('canvas');
+            const rect = canvas.getBoundingClientRect();
+            
+            let newX = touch.clientX - rect.left - offsetX;
+            let newY = touch.clientY - rect.top - offsetY;
+            
+            newX = Math.max(0, Math.min(newX, canvas.offsetWidth - draggedItem.offsetWidth));
+            newY = Math.max(0, Math.min(newY, canvas.offsetHeight - draggedItem.offsetHeight));
+            
+            draggedItem.style.left = newX + 'px';
+            draggedItem.style.top = newY + 'px';
+        }
+
+        function stopDrag() {
+            draggedItem = null;
+            document.onmousemove = null;
+            document.onmouseup = null;
+            document.ontouchmove = null;
+            document.ontouchend = null;
+        }
+
+        // Remove from canvas
+        function removeFromCanvas(btn) {
+            const itemDiv = btn.parentElement;
+            const itemId = itemDiv.getAttribute('data-id');
+            
+            // Remove from sizes storage
+            delete itemSizes[itemId];
+            
+            // Close resize controls if this item is selected
+            if (selectedItem === itemDiv) {
+                closeResize();
+            }
+            
+            itemDiv.remove();
+            checkEmptyCanvas();
+        }
+
+        // Reset canvas
+        function resetCanvas() {
+            const canvas = document.getElementById('canvas');
+            canvas.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+                    <p>Klik item dari galeri di bawah untuk mulai mix & match!</p>
+                </div>
+            `;
+            canvasItems = [];
+            itemSizes = {};
+            closeResize();
+        }
+
+        // Check if canvas is empty
+        function checkEmptyCanvas() {
+            const canvas = document.getElementById('canvas');
+            if (canvas.querySelectorAll('.canvas-item').length === 0) {
+                canvas.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+                        <p>Klik item dari galeri di bawah untuk mulai mix & match!</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Save outfit
+        function saveOutfit() {
+            const canvas = document.getElementById('canvas');
+            if (canvas.querySelectorAll('.canvas-item').length === 0) {
+                alert('Canvas masih kosong! Tambahkan item terlebih dahulu.');
+                return;
+            }
+
+            // Hide control buttons temporarily
+            const removeBtns = canvas.querySelectorAll('.remove-btn, .resize-btn');
+            removeBtns.forEach(btn => btn.style.display = 'none');
+            
+            // Remove selection outline
+            const selected = canvas.querySelector('.selected');
+            if (selected) selected.classList.remove('selected');
+            
+            // Hide resize controls
+            document.getElementById('resizeControls').style.display = 'none';
+
+            html2canvas(canvas, {
+                backgroundColor: '#FAFAFA',
+                scale: 2
+            }).then(canvasElement => {
+                // Show control buttons again
+                removeBtns.forEach(btn => btn.style.display = 'block');
+                
+                // Restore selection if needed
+                if (selected) selected.classList.add('selected');
+
+                // Download image
+                const link = document.createElement('a');
+                link.download = `digilook-outfit-${Date.now()}.png`;
+                link.href = canvasElement.toDataURL();
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
